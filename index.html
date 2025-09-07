@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luyện tập Case Viêm não Nhi khoa - TEAMDRCAT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9; /* slate-100 */
+        }
+        .glassmorphism {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .answer-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .answer-btn:not(:disabled):hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        .answer-btn.selected {
+            background-color: #e0e7ff !important; /* indigo-200 */
+            border-color: #6366f1 !important; /* indigo-500 */
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        .answer-btn.correct {
+            background-color: #16a34a !important; /* green-600 */
+            color: white !important;
+            border-color: #15803d !important; /* green-700 */
+        }
+        .answer-btn.incorrect {
+            background-color: #dc2626 !important; /* red-600 */
+            color: white !important;
+            border-color: #b91c1c !important; /* red-700 */
+        }
+        .explanation-box {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out, padding 0.5s ease-in-out, opacity 0.5s ease-in-out;
+            opacity: 0;
+        }
+        .explanation-box.show {
+            max-height: 1000px; /* Large enough to fit content */
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+            opacity: 1;
+        }
+        .case-card {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .watermark-fixed {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-30deg);
+            font-size: 14vw;
+            font-weight: 800;
+            color: rgba(203, 213, 225, 0.5); /* slate-300 with 50% opacity */
+            z-index: 1000; /* High z-index to stay on top */
+            pointer-events: none; /* Allows clicks to go through */
+            white-space: nowrap;
+        }
+        
+        @media (min-width: 1024px) { /* Corresponds to Tailwind's 'lg' breakpoint */
+             .watermark-fixed {
+                font-size: 8rem;
+                left: calc(50% + (64rem / 8)); 
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-100">
+    <div class="watermark-fixed">TEAMDRCAT</div>
+    <div class="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 relative">
+        <!-- Header -->
+        <header class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg">
+            <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8 text-center">
+                <div class="flex flex-col sm:flex-row justify-center items-center gap-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white drop-shadow-lg"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" x2="8" y1="13" y2="13"></line><line x1="16" x2="8" y1="17" y2="17"></line><line x1="10" x2="8" y1="9" y2="9"></line></svg>
+                    <div>
+                        <h1 class="text-3xl font-extrabold tracking-tight">Luyện tập Case Viêm não Nhi khoa</h1>
+                        <p class="mt-1 text-md text-indigo-200 font-semibold">TEAMDRCAT</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-5xl mx-auto py-8 px-4">
+            <div class="flex flex-col lg:flex-row gap-8">
+                <!-- Case Navigation Sidebar -->
+                <aside class="lg:w-1/4">
+                    <div id="case-nav" class="sticky top-8 glassmorphism rounded-xl p-4 shadow-md">
+                        <h2 class="text-lg font-bold text-slate-800 mb-4 border-b pb-2">Ca lâm sàng</h2>
+                        <ul class="space-y-2">
+                            <!-- Navigation links will be inserted here by JS -->
+                        </ul>
+                        <div class="mt-6">
+                            <h3 class="font-bold text-slate-800">Tiến độ</h3>
+                            <div class="w-full bg-slate-200 rounded-full h-2.5 mt-2">
+                                <div id="progress-bar" class="bg-indigo-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                             <p id="score-display" class="text-center mt-2 text-sm font-semibold text-slate-700">Điểm: 0/20</p>
+                        </div>
+                        <button id="reset-btn" class="w-full mt-4 bg-pink-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-pink-600 transition-colors">Làm lại từ đầu</button>
+                    </div>
+                </aside>
+
+                <!-- Main Content: Quiz Area -->
+                <div id="quiz-container" class="lg:w-3/4">
+                    <!-- Case content will be dynamically loaded here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const quizData = [
+            // CASE 1: Viêm não Nhật Bản
+            {
+                title: "CASE 1",
+                vignette: "Một bé trai 7 tuổi, sống ở vùng nông thôn miền Bắc Việt Nam, được đưa đến phòng cấp cứu vào tháng 6 vì sốt cao 40°C liên tục trong 3 ngày, kèm theo đau đầu dữ dội và nôn vọt. Tối nay, trẻ bắt đầu co giật toàn thân, sau cơn thì lơ mơ, không nhận ra bố mẹ. Khám lâm sàng thấy trẻ li bì, gáy cứng (+), tăng trương lực cơ toàn thân, có những cơn co cứng. Xét nghiệm dịch não tủy (DNT) cho thấy dịch trong, áp lực tăng, 80 tế bào/mm³ (90% lympho), protein 0.8 g/L, glucose 3.2 mmol/L. Gia đình cho biết trẻ chưa được tiêm phòng đầy đủ và khu vực sinh sống có nhiều muỗi.",
+                questions: [
+                    { question: "Căn nguyên nào có khả năng gây bệnh cao nhất ở bệnh nhân này?", options: ["Herpes Simplex Virus (HSV)", "Japanese Encephalitis Virus (JEV)", "Enterovirus", "Streptococcus pneumoniae"], answer: 1, explanation: "<strong>Lý do đúng (B):</strong> Bệnh cảnh lâm sàng (sốt cao, rối loạn tri giác, co giật) xảy ra vào mùa hè ở một trẻ chưa tiêm chủng tại vùng nông thôn Việt Nam là rất điển hình cho Viêm não Nhật Bản (JEV), nguyên nhân hàng đầu gây viêm não do virus tại châu Á.<br><strong>Lý do sai:</strong> <strong>A:</strong> Viêm não HSV không có tính chất mùa rõ rệt. <strong>C:</strong> Viêm não do Enterovirus thường kèm phát ban hoặc triệu chứng tiêu hóa. <strong>D:</strong> VMM do phế cầu có DNT mủ, ưu thế đa nhân và glucose giảm nặng." },
+                    { question: "Biện pháp điều trị nào là quan trọng nhất và cần được ưu tiên hàng đầu?", options: ["Acyclovir tiêm tĩnh mạch", "Dexamethasone liều cao", "Điều trị hỗ trợ tích cực, đặc biệt là chống phù não và suy hô hấp", "Kháng sinh phổ rộng Ceftriaxone"], answer: 2, explanation: "<strong>Lý do đúng (C):</strong> Hiện chưa có thuốc điều trị đặc hiệu cho JEV. Nền tảng của điều trị là hỗ trợ tích cực các chức năng sống. Theo WHO, việc kiểm soát tăng áp lực nội sọ (chống phù não), đảm bảo thông khí, và chống co giật là các biện pháp tối quan trọng.<br><strong>Lý do sai:</strong> <strong>A:</strong> Acyclovir dùng cho HSV. <strong>B:</strong> Vai trò của corticoid còn tranh cãi và không được khuyến cáo thường quy. <strong>D:</strong> Kháng sinh dùng cho nhiễm khuẩn." },
+                    { question: "Biến chứng lâu dài nào là phổ biến và nặng nề nhất ở những trẻ sống sót?", options: ["Suy thận mạn", "Động kinh và di chứng thần kinh vận động (liệt cứng, rối loạn vận động)", "Viêm cơ tim mạn tính", "Mất thị lực hoàn toàn"], answer: 1, explanation: "<strong>Lý do đúng (B):</strong> JEV gây tổn thương hoại tử tế bào thần kinh, đặc biệt ở đồi thị và hạch nền. Do đó, một tỷ lệ lớn bệnh nhân sống sót (30-50% theo WHO) phải gánh chịu các di chứng thần kinh vĩnh viễn như liệt cứng, co giật, rối loạn vận động, và sa sút trí tuệ.<br><strong>Lý do sai:</strong> Các biến chứng ở lựa chọn A, C, D không phải là di chứng đặc trưng và phổ biến của JEV." },
+                    { question: "Biện pháp nào hiệu quả nhất để phòng ngừa tiên phát bệnh Viêm não Nhật Bản?", options: ["Sử dụng kháng sinh dự phòng trong mùa dịch", "Tiêm vắc-xin phòng Viêm não Nhật Bản theo lịch tiêm chủng", "Cách ly hoàn toàn với vật nuôi như lợn, chim", "Bổ sung vitamin A liều cao"], answer: 1, explanation: "<strong>Lý do đúng (B):</strong> Tiêm chủng là biện pháp phòng bệnh chủ động, an toàn và hiệu quả nhất. Chương trình Tiêm chủng Mở rộng tại Việt Nam đã đưa vắc-xin JEV vào lịch tiêm thường quy cho trẻ từ 12 tháng tuổi. CDC cũng khuyến cáo tiêm phòng cho người đến vùng lưu hành dịch.<br><strong>Lý do sai:</strong> Các biện pháp khác không có tác dụng phòng ngừa đặc hiệu." }
+                ]
+            },
+            // CASE 2: HSV
+            {
+                title: "CASE 2",
+                vignette: "Một bé gái 3 tuổi được đưa đến viện vì sốt và có những hành vi bất thường trong 2 ngày. Mẹ bé cho biết trẻ ban đầu chỉ sốt nhẹ, sau đó trở nên cáu kỉnh, nói nhảm, và có những lúc nhìn chằm chằm vào không trung. Sáng nay, trẻ có một cơn co giật cục bộ ở tay và mặt bên phải, sau đó lú lẫn. Khám ghi nhận trẻ sốt 38.8°C, lơ mơ, có dấu hiệu liệt mặt trung ương phải. MRI sọ não có hình ảnh tăng tín hiệu trên T2/FLAIR ở thùy thái dương bên trái. DNT có 50 tế bào/mm³ (lympho) và vài hồng cầu dù chọc dò không chạm thương.",
+                questions: [
+                    { question: "Chẩn đoán nào là phù hợp nhất với bệnh cảnh này?", options: ["Viêm não Nhật Bản", "Viêm màng não mủ", "Viêm não do Herpes Simplex Virus (HSV)", "Trạng thái động kinh không do co giật"], answer: 2, explanation: "<strong>Lý do đúng (C):</strong> Sự kết hợp của sốt, thay đổi hành vi, co giật khu trú, và đặc biệt là hình ảnh MRI điển hình tổn thương thùy thái dương một bên là dấu hiệu đặc trưng của viêm não do HSV. Theo IDSA, đây là nguyên nhân gây viêm não tản phát gây tử vong phổ biến nhất.<br><strong>Lý do sai:</strong> Các bệnh cảnh khác không có hình ảnh tổn thương thùy thái dương và các đặc điểm lâm sàng, DNT điển hình như vậy." },
+                    { question: "Xử trí ngay lập tức nào sau đây có khả năng cải thiện tiên lượng của bệnh nhân nhất?", options: ["Bắt đầu ngay Acyclovir tiêm tĩnh mạch", "Chờ kết quả PCR HSV trong DNT rồi mới điều trị", "Cho Phenobarbital liều tải dự phòng", "Truyền Manitol chống phù não"], answer: 0, explanation: "<strong>Lý do đúng (A):</strong> Viêm não do HSV là một cấp cứu nội khoa. IDSA Guidelines nhấn mạnh rằng việc bắt đầu điều trị bằng Acyclovir tiêm tĩnh mạch theo kinh nghiệm ngay khi có nghi ngờ lâm sàng là yếu tố quan trọng nhất giúp giảm tỷ lệ tử vong và di chứng nặng nề.<br><strong>Lý do sai:</strong> Chờ đợi kết quả PCR (B) sẽ làm trì hoãn điều trị quý giá. Các biện pháp C và D chỉ là điều trị triệu chứng, không phải điều trị nguyên nhân." },
+                    { question: "Xét nghiệm nào có độ nhạy và độ đặc hiệu cao nhất để xác định chẩn đoán nguyên nhân?", options: ["ELISA IgM HSV trong huyết thanh", "Phân lập virus HSV từ dịch họng", "PCR định lượng HSV DNA trong dịch não tủy", "Điện não đồ (EEG)"], answer: 2, explanation: "<strong>Lý do đúng (C):</strong> PCR để phát hiện DNA của HSV trong DNT là tiêu chuẩn vàng để chẩn đoán viêm não do HSV, với độ nhạy >95% và độ đặc hiệu gần 100%.<br><strong>Lý do sai:</strong> Các xét nghiệm khác (A, B, D) không đủ đặc hiệu hoặc không chứng minh được sự hiện diện của virus trong hệ thần kinh trung ương." },
+                    { question: "Việc tiêm vắc-xin phòng các bệnh nào sau đây giúp giảm nguy cơ mắc viêm não thứ phát (post-infectious)?", options: ["Viêm gan B, Uốn ván", "Sởi, Quai bị, Rubella, Thủy đậu", "Viêm não Nhật Bản, Dại", "Hib, Phế cầu"], answer: 1, explanation: "<strong>Lý do đúng (B):</strong> Viêm não thứ phát (ADEM) là biến chứng miễn dịch có thể xảy ra sau khi nhiễm một số virus thông thường như Sởi, Quai bị, Rubella và Thủy đậu. Tiêm phòng vắc-xin MMR và thủy đậu giúp ngăn ngừa các bệnh nhiễm trùng này, từ đó phòng ngừa được biến chứng viêm não.<br><strong>Lý do sai:</strong> Các vắc-xin khác phòng các bệnh không phải là nguyên nhân phổ biến của ADEM." }
+                ]
+            },
+            // CASE 3: EV71
+            {
+                title: "CASE 3",
+                vignette: "Một bé trai 2 tuổi được đưa vào viện vào tháng 4 vì sốt cao và giật mình chới với. Cách đây 3 ngày, trẻ có sốt nhẹ và nổi vài mụn nước ở lòng bàn tay và trong miệng. Hôm nay, trẻ sốt cao hơn, li bì, và xuất hiện các cơn giật cơ ngắn (myoclonic jerks) lúc thiu thiu ngủ. Khám thấy trẻ sốt 39°C, mạch 160 lần/phút, huyết áp 130/80 mmHg. Trẻ có biểu hiện run chi, đi loạng choạng. Loét miệng và một vài mụn nước ở lòng bàn tay vẫn còn. DNT cho thấy 15 tế bào/mm³ (lympho), protein và glucose bình thường.",
+                questions: [
+                    { question: "Tác nhân nào là nguyên nhân gây viêm não rất có thể ở trẻ này?", options: ["Japanese Encephalitis Virus (JEV)", "Herpes Simplex Virus (HSV)", "Enterovirus 71 (EV71)", "Varicella-Zoster Virus (VZV)"], answer: 2, explanation: "<strong>Lý do đúng (C):</strong> Bệnh cảnh của Hội chứng tay chân miệng (HFMD) theo sau là các biến chứng thần kinh cấp tính như giật mình chới với (myoclonic jerks) và thất điều là rất điển hình cho nhiễm Enterovirus 71, tác nhân chính gây viêm thân não (brainstem encephalitis) ở trẻ nhỏ.<br><strong>Lý do sai:</strong> Các virus khác không gây ra bệnh cảnh HFMD điển hình." },
+                    { question: "Biến chứng nào sau đây có tỷ lệ tử vong cao nhất trong bệnh cảnh viêm não do EV71?", options: ["Co giật do sốt", "Phù phổi cấp do thần kinh (Neurogenic pulmonary edema)", "Viêm màng não vô khuẩn", "Liệt mềm cấp"], answer: 1, explanation: "<strong>Lý do đúng (B):</strong> Phù phổi cấp do thần kinh là một biến chứng tối cấp và nguy hiểm nhất của viêm thân não do EV71. Nó xảy ra do sự rối loạn hệ thần kinh tự chủ, dẫn đến suy hô hấp và tử vong nhanh chóng nếu không được can thiệp kịp thời.<br><strong>Lý do sai:</strong> Các biến chứng khác ít nguy hiểm đến tính mạng hơn trong giai đoạn cấp." },
+                    { question: "Xử trí nào là quan trọng nhất đối với biến chứng thần kinh và tim mạch của bệnh nhi này?", options: ["Acyclovir tiêm tĩnh mạch", "Theo dõi sát suy hô hấp, suy tuần hoàn và có thể dùng IVIG", "Kháng sinh phổ rộng ngay lập tức", "Dexamethasone liều cao"], answer: 1, explanation: "<strong>Lý do đúng (B):</strong> Không có thuốc kháng virus đặc hiệu cho EV71. Việc điều trị tập trung vào hỗ trợ tích cực. Theo dõi và can thiệp sớm các dấu hiệu suy hô hấp (do tổn thương trung tâm hô hấp) và suy tuần hoàn (sốc tim) là cực kỳ quan trọng. IVIG có thể được sử dụng trong các trường hợp nặng.<br><strong>Lý do sai:</strong> A, C, D không có vai trò hoặc vai trò còn tranh cãi." },
+                    { question: "Biện pháp phòng ngừa chung nào là hiệu quả nhất để giảm sự lây lan của Enterovirus?", options: ["Tiêm vắc-xin MMR", "Uống kháng sinh dự phòng", "Vệ sinh cá nhân và môi trường, đặc biệt là rửa tay thường xuyên", "Cách ly tất cả trẻ bị sốt"], answer: 2, explanation: "<strong>Lý do đúng (C):</strong> Enterovirus lây truyền chủ yếu qua đường phân-miệng và tiếp xúc trực tiếp. WHO và CDC nhấn mạnh rằng việc rửa tay thường xuyên bằng xà phòng và vệ sinh môi trường là cách hiệu quả nhất để cắt đứt chu kỳ lây truyền.<br><strong>Lý do sai:</strong> Các biện pháp khác không phù hợp với đường lây của Enterovirus." }
+                ]
+            },
+            // CASE 4: Viêm não tự miễn
+            {
+                title: "CASE 4",
+                vignette: "Một bé gái 15 tuổi, có tiền sử khỏe mạnh, được đưa vào viện vì đau đầu và nhìn đôi. Khoảng một tuần nay, trẻ có những thay đổi tính cách, trở nên hay quên, dễ cáu gắt và có lúc bị ảo giác thị giác. Khám thần kinh cho thấy trẻ có rối loạn trí nhớ ngắn hạn, thất điều nhẹ và các cử động bất thường ở miệng và lưỡi (orofacial dyskinesia). Các xét nghiệm ban đầu về nhiễm trùng và DNT gần như bình thường. MRI não cho thấy tăng tín hiệu T2/FLAIR không đặc hiệu ở vùng hồi hải mã hai bên.",
+                questions: [
+                    { question: "Dựa vào bệnh cảnh lâm sàng, chẩn đoán nào là phù hợp nhất?", options: ["Viêm não do Epstein-Barr Virus (EBV)", "Viêm não Limbic tự miễn, nghi do kháng thể kháng thụ thể NMDA", "Bệnh não do rối loạn chuyển hóa", "U não vùng thái dương"], answer: 1, explanation: "<strong>Lý do đúng (B):</strong> Đây là bệnh cảnh rất điển hình của viêm não kháng thụ thể N-methyl-D-aspartate (Anti-NMDAR encephalitis), thể phổ biến nhất của viêm não tự miễn ở trẻ em và thanh thiếu niên. Bệnh thường biểu hiện với các triệu chứng tâm thần kinh cấp tính, theo sau là rối loạn vận động.<br><strong>Lý do sai:</strong> Các chẩn đoán khác không phù hợp với sự kết hợp của triệu chứng tâm thần kinh, rối loạn vận động và các kết quả xét nghiệm ban đầu bình thường." },
+                    { question: "Điều trị hàng đầu cho bệnh nhân này là gì?", options: ["Acyclovir và kháng sinh", "Liệu pháp miễn dịch (ví dụ: Corticosteroid liều cao, IVIG)", "Thuốc chống động kinh Levetiracetam", "Theo dõi và chăm sóc hỗ trợ đơn thuần"], answer: 1, explanation: "<strong>Lý do đúng (B):</strong> Vì cơ chế bệnh sinh là tự miễn, việc loại bỏ các tự kháng thể và ức chế phản ứng viêm là mục tiêu chính. Điều trị hàng đầu bao gồm các liệu pháp miễn dịch như Methylprednisolone liều cao, IVIG, hoặc thay huyết tương. Bắt đầu điều trị sớm có liên quan chặt chẽ đến kết quả tốt hơn.<br><strong>Lý do sai:</strong> A, C, D không giải quyết được nguyên nhân gốc rễ là phản ứng tự miễn." },
+                    { question: "Sau khi chẩn đoán xác định Viêm não kháng thụ thể NMDA, việc tầm soát bệnh lý nào sau đây là bắt buộc?", options: ["Bệnh lý tuyến giáp tự miễn", "U quái buồng trứng (Ovarian teratoma)", "Lupus ban đỏ hệ thống", "Bệnh Celiac"], answer: 1, explanation: "<strong>Lý do đúng (B):</strong> Có một mối liên hệ chặt chẽ giữa viêm não kháng thụ thể NMDA và u quái buồng trứng. Khối u này chứa các mô thần kinh, được cho là nguồn khởi phát phản ứng miễn dịch. Việc tìm kiếm và phẫu thuật cắt bỏ khối u (nếu có) là một phần cực kỳ quan trọng của quá trình điều trị.<br><strong>Lý do sai:</strong> Các bệnh tự miễn khác có thể cùng tồn tại, nhưng mối liên quan với u quái buồng trứng là đặc hiệu và có ý nghĩa điều trị trực tiếp." },
+                    { question: "Quá trình phục hồi từ Viêm não kháng thụ thể NMDA có đặc điểm gì?", options: ["Nhanh chóng, thường trong vòng 1-2 tuần", "Luôn tái phát hàng năm", "Chậm và kéo dài, nhưng nhiều bệnh nhân có thể hồi phục tốt", "Không thể phục hồi"], answer: 2, explanation: "<strong>Lý do đúng (C):</strong> Quá trình hồi phục thường rất chậm, có thể cần nhiều tháng đến hơn một năm. Tuy nhiên, với chẩn đoán sớm và điều trị miễn dịch tích cực, hơn 80% bệnh nhân có thể hồi phục tốt hoặc chỉ để lại di chứng nhẹ. Sự kiên nhẫn và phục hồi chức năng là rất quan trọng.<br><strong>Lý do sai:</strong> Các lựa chọn khác không phản ánh đúng diễn tiến điển hình của bệnh." }
+                ]
+            },
+             // CASE 5: Viêm màng não mủ
+             {
+                title: "CASE 5",
+                vignette: "Một bé trai 20 tháng tuổi, có tiền sử viêm tai giữa tái phát và chưa tiêm đủ vắc-xin phế cầu, được đưa đến viện vì sốt cao và li bì. Bệnh diễn tiến rất nhanh trong vòng 24 giờ. Trẻ hôn mê (Glasgow 8 điểm), sốt 40.1°C, gáy cứng rõ, thóp phồng. Khám thần kinh phát hiện liệt nửa người phải. Chọc dò DNT cho thấy dịch não tủy màu vàng mủ, áp lực tăng rất cao. Xét nghiệm DNT có 5000 tế bào/mm³ (95% BCĐNTT), protein 3.5 g/L, và glucose 0.5 mmol/L (glucose máu 6.0 mmol/L).",
+                questions: [
+                    { question: "Chẩn đoán nào là phù hợp nhất với bệnh cảnh tối cấp này?", options: ["Viêm não do HSV", "Viêm màng não mủ do Phế cầu có biến chứng", "Xuất huyết não do vỡ dị dạng mạch", "Sốt rét thể não"], answer: 1, explanation: "<strong>Lý do đúng (B):</strong> Bệnh cảnh khởi phát đột ngột, diễn tiến nhanh đến hôn mê, sốt rất cao, và DNT mủ (tăng BCĐNTT, tăng protein, giảm glucose) là điển hình của Viêm màng não mủ (VMM). Dấu hiệu thần kinh khu trú (liệt nửa người) gợi ý biến chứng nặng như nhồi máu não. Tiền sử viêm tai giữa và tiêm chủng không đủ là yếu tố nguy cơ của VMM do phế cầu.<br><strong>Lý do sai:</strong> Các chẩn đoán khác không phù hợp với kết quả DNT mủ điển hình này." },
+                    { question: "Ngoài kháng sinh, liệu pháp nào được khuyến cáo sử dụng sớm để giảm biến chứng ở trẻ?", options: ["Manitol", "Acyclovir", "Dexamethasone", "IVIG"], answer: 2, explanation: "<strong>Lý do đúng (C):</strong> Sử dụng Dexamethasone ngay trước hoặc cùng lúc với liều kháng sinh đầu tiên đã được chứng minh làm giảm phản ứng viêm, từ đó giảm biến chứng, đặc biệt là biến chứng điếc thần kinh giác quan. IDSA và AAP khuyến cáo sử dụng Dexamethasone cho trẻ trên 6 tuần tuổi bị VMM do phế cầu.<br><strong>Lý do sai:</strong> A, B, D không phải là điều trị bổ trợ tiêu chuẩn trong VMM." },
+                    { question: "Biến chứng lâu dài nào là phổ biến và đặc trưng nhất của VMM do phế cầu?", options: ["Mất vị giác", "Rối loạn tâm thần", "Điếc thần kinh giác quan (Sensorineural hearing loss)", "Suy tim"], answer: 2, explanation: "<strong>Lý do đúng (C):</strong> Tổn thương ốc tai và dây thần kinh thính giác do phản ứng viêm nặng là một biến chứng rất phổ biến, xảy ra ở 20-30% số trẻ sống sót. Đây là lý do tại sao việc tầm soát thính lực sau khi điều trị khỏi VMM là bắt buộc.<br><strong>Lý do sai:</strong> Điếc là biến chứng riêng lẻ phổ biến và đặc trưng nhất. Các lựa chọn khác không phải di chứng thường gặp." },
+                    { question: "Biện pháp nào hiệu quả nhất để phòng ngừa tiên phát VMM do phế cầu ở trẻ nhỏ?", options: ["Vệ sinh tai mũi họng tốt", "Tiêm vắc-xin phế cầu liên hợp (PCV) theo lịch", "Dùng kháng sinh dự phòng khi bị viêm tai", "Bổ sung kẽm hàng ngày"], answer: 1, explanation: "<strong>Lý do đúng (B):</strong> Việc giới thiệu vắc-xin phế cầu liên hợp (PCV) vào lịch tiêm chủng thường quy đã làm giảm đáng kể tỷ lệ mắc các bệnh phế cầu xâm lấn, bao gồm cả viêm màng não. Đây là biện pháp phòng ngừa chủ động và hiệu quả nhất.<br><strong>Lý do sai:</strong> Các biện pháp khác không cung cấp sự bảo vệ đặc hiệu và hiệu quả bằng vắc-xin." }
+                ]
+            }
+        ];
+
+        const quizContainer = document.getElementById('quiz-container');
+        const caseNav = document.getElementById('case-nav').querySelector('ul');
+        const progressBar = document.getElementById('progress-bar');
+        const scoreDisplay = document.getElementById('score-display');
+        const resetBtn = document.getElementById('reset-btn');
+
+        let currentCaseIndex = 0;
+        let score = 0;
+        let userAnswers = Array(quizData.length).fill(null).map(() => Array(4).fill(null));
+        let submittedCases = Array(quizData.length).fill(false);
+
+        function initQuiz() {
+            caseNav.innerHTML = '';
+            quizData.forEach((caseItem, index) => {
+                const li = document.createElement('li');
+                li.innerHTML = `<a href="#" class="case-link block px-3 py-2 rounded-md text-slate-700 hover:bg-indigo-100 transition-colors" data-index="${index}">${caseItem.title}</a>`;
+                caseNav.appendChild(li);
+            });
+            
+            document.querySelectorAll('.case-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    currentCaseIndex = parseInt(e.target.dataset.index);
+                    renderCase(currentCaseIndex);
+                });
+            });
+
+            resetBtn.addEventListener('click', resetQuiz);
+
+            renderCase(0);
+        }
+
+        function renderCase(index) {
+            const caseData = quizData[index];
+            const isSubmitted = submittedCases[index];
+            quizContainer.innerHTML = `
+                <div class="case-card bg-white p-6 md:p-8 rounded-2xl shadow-xl">
+                    <h2 class="text-2xl font-bold text-slate-900 mb-4">${caseData.title}</h2>
+                    <div class="bg-slate-50 p-4 rounded-lg border border-slate-200 mb-6">
+                        <p class="text-slate-600 leading-relaxed">${caseData.vignette}</p>
+                    </div>
+                    <div id="questions-area" class="space-y-6">
+                        ${caseData.questions.map((q, qIndex) => `
+                            <div class="question-block border-t border-slate-200 pt-6">
+                                <h3 class="font-semibold text-slate-800">${qIndex + 1}. ${q.question}</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-4">
+                                    ${q.options.map((opt, oIndex) => `
+                                        <button class="answer-btn w-full text-left p-4 border-2 border-slate-300 rounded-lg bg-white hover:border-indigo-500 hover:bg-indigo-50" data-q-index="${qIndex}" data-o-index="${oIndex}">
+                                            <span class="font-bold text-indigo-600 mr-2">${String.fromCharCode(65 + oIndex)}.</span>
+                                            ${opt}
+                                        </button>
+                                    `).join('')}
+                                </div>
+                                <div class="explanation-box bg-slate-50 border-l-4 mt-4 p-4 rounded-r-lg" id="explanation-${index}-${qIndex}">
+                                    <!-- Explanation will be inserted here -->
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    ${!isSubmitted ? `<button id="submit-case-btn" class="w-full mt-8 bg-indigo-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-indigo-700 transition-transform transform hover:scale-105">Nộp bài</button>` : ''}
+                </div>
+            `;
+            
+            updateNavActiveState();
+            
+            if (isSubmitted) {
+                restoreSubmittedState(index);
+            } else {
+                attachAnswerListeners();
+                restoreSelectedAnswers(index);
+                 document.getElementById('submit-case-btn').addEventListener('click', handleSubmitCase);
+            }
+        }
+
+        function attachAnswerListeners() {
+            document.querySelectorAll('.answer-btn').forEach(btn => {
+                btn.addEventListener('click', handleAnswerClick);
+            });
+        }
+
+        function handleAnswerClick(e) {
+            const btn = e.currentTarget;
+            const qIndex = parseInt(btn.dataset.qIndex);
+            const oIndex = parseInt(btn.dataset.oIndex);
+
+            if (submittedCases[currentCaseIndex]) return;
+
+            userAnswers[currentCaseIndex][qIndex] = oIndex;
+
+            // Visual feedback for selection
+            const answerButtons = document.querySelectorAll(`.answer-btn[data-q-index="${qIndex}"]`);
+            answerButtons.forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+        }
+
+        function handleSubmitCase() {
+            submittedCases[currentCaseIndex] = true;
+            const caseData = quizData[currentCaseIndex];
+
+            for (let qIndex = 0; qIndex < caseData.questions.length; qIndex++) {
+                const questionData = caseData.questions[qIndex];
+                const userAnswer = userAnswers[currentCaseIndex][qIndex];
+                const isCorrect = userAnswer === questionData.answer;
+                
+                const answerButtons = document.querySelectorAll(`.answer-btn[data-q-index="${qIndex}"]`);
+                answerButtons.forEach((button, index) => {
+                    button.disabled = true;
+                    if (index === questionData.answer) {
+                        button.classList.add('correct');
+                    } else if (index === userAnswer) {
+                        button.classList.add('incorrect');
+                    }
+                });
+
+                const explanationBox = document.getElementById(`explanation-${currentCaseIndex}-${qIndex}`);
+                explanationBox.innerHTML = `<strong>Giải thích:</strong> ${questionData.explanation}`;
+                explanationBox.style.borderColor = (userAnswer !== null && isCorrect) ? '#16a34a' : '#dc2626';
+                explanationBox.classList.add('show');
+            }
+            
+            document.getElementById('submit-case-btn').style.display = 'none';
+            updateProgress();
+        }
+
+        function restoreSelectedAnswers(caseIndex) {
+            const answers = userAnswers[caseIndex];
+            answers.forEach((oIndex, qIndex) => {
+                if(oIndex !== null) {
+                    const btn = document.querySelector(`.answer-btn[data-q-index="${qIndex}"][data-o-index="${oIndex}"]`);
+                    if(btn) btn.classList.add('selected');
+                }
+            });
+        }
+        
+        function restoreSubmittedState(caseIndex) {
+             for(let qIndex = 0; qIndex < 4; qIndex++) {
+                const answer = userAnswers[caseIndex][qIndex];
+                const questionData = quizData[caseIndex].questions[qIndex];
+                const answerButtons = document.querySelectorAll(`.answer-btn[data-q-index="${qIndex}"]`);
+                
+                answerButtons.forEach((button, index) => {
+                    button.disabled = true;
+                    if (index === questionData.answer) {
+                        button.classList.add('correct');
+                    } else if (index === answer) {
+                        button.classList.add('incorrect');
+                    }
+                });
+
+                const explanationBox = document.getElementById(`explanation-${caseIndex}-${qIndex}`);
+                explanationBox.innerHTML = `<strong>Giải thích:</strong> ${questionData.explanation}`;
+                explanationBox.style.borderColor = (answer === questionData.answer) ? '#16a34a' : '#dc2626';
+                explanationBox.classList.add('show');
+            }
+        }
+
+        function updateProgress() {
+            const totalQuestions = quizData.length * 4;
+            let currentScore = 0;
+            submittedCases.forEach((submitted, caseIdx) => {
+                if (submitted) {
+                    userAnswers[caseIdx].forEach((answer, qIdx) => {
+                        if (answer === quizData[caseIdx].questions[qIdx].answer) {
+                            currentScore++;
+                        }
+                    });
+                }
+            });
+            score = currentScore;
+
+            let answeredCasesCount = submittedCases.filter(Boolean).length;
+            const progress = (answeredCasesCount / quizData.length) * 100;
+
+            progressBar.style.width = `${progress}%`;
+            scoreDisplay.textContent = `Điểm: ${score}/${totalQuestions}`;
+        }
+
+        function updateNavActiveState() {
+            document.querySelectorAll('.case-link').forEach(link => {
+                link.classList.remove('bg-indigo-200', 'font-bold');
+                if (parseInt(link.dataset.index) === currentCaseIndex) {
+                    link.classList.add('bg-indigo-200', 'font-bold');
+                }
+            });
+        }
+        
+        function resetQuiz() {
+            currentCaseIndex = 0;
+            score = 0;
+            userAnswers = Array(quizData.length).fill(null).map(() => Array(4).fill(null));
+            submittedCases = Array(quizData.length).fill(false);
+            updateProgress();
+            renderCase(0);
+        }
+
+        // Initial load
+        initQuiz();
+    </script>
+</body>
+</html>
+
